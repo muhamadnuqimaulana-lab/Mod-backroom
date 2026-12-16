@@ -1,18 +1,39 @@
 name: Build Mod
+
 on: [push, workflow_dispatch]
+
 jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - run: unzip -o backroom-mod.zip
-      - uses: actions/setup-java@v4
-        with: { distribution: temurin, java-version: 21 }
-      - uses: gradle/actions/setup-gradle@v4
-        with: { gradle-version: "9.8.2" }
-      - run: gradle build
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Extract mod source
+        run: unzip -o backroom-mod.zip
+
+      - name: Setup Java 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '21'
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Grant execute permission for gradlew
+        run: chmod +x gradlew
         working-directory: backroom
-      - uses: actions/upload-artifact@v4
+
+      - name: Build with Gradle
+        run: ./gradlew build
+        working-directory: backroom
+
+      - name: Upload built mod
+        uses: actions/upload-artifact@v4
         with:
           name: backroom-mod
-          path: backroom/build/libs/*.jar
+          path: |
+            backroom/build/libs/*.jar
+            !backroom/build/libs/*-sources.jar
+            !backroom/build/libs/*-dev.jar
