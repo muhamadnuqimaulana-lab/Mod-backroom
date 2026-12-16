@@ -1,39 +1,27 @@
-name: Build Mod
-
+name: build
 on: [push, workflow_dispatch]
-
+permissions:
+  contents: write
 jobs:
   build:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-
-      - name: Extract mod source
-        run: unzip -o backroom-mod.zip
-
-      - name: Setup Java 21
-        uses: actions/setup-java@v4
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v5
         with:
-          distribution: 'temurin'
-          java-version: '21'
-
-      - name: Setup Gradle
-        uses: gradle/actions/setup-gradle@v4
-
-      - name: Grant execute permission for gradlew
-        run: chmod +x gradlew
-        working-directory: backroom
-
-      - name: Build with Gradle
-        run: ./gradlew build
-        working-directory: backroom
-
-      - name: Upload built mod
-        uses: actions/upload-artifact@v4
+          java-version: '25'
+          distribution: temurin
+      - run: unzip -o *.zip -d proyek
+      - run: chmod +x gradlew && ./gradlew build --stacktrace > ../log.txt 2>&1
+        working-directory: proyek
+      - uses: actions/upload-artifact@v4
         with:
-          name: backroom-mod
-          path: |
-            backroom/build/libs/*.jar
-            !backroom/build/libs/*-sources.jar
-            !backroom/build/libs/*-dev.jar
+          name: mod
+          path: proyek/build/libs/
+      - if: failure()
+        run: |
+          git config user.name bot
+          git config user.email bot@users.noreply.github.com
+          git add -f log.txt
+          git commit -m "simpan log error"
+          git push
