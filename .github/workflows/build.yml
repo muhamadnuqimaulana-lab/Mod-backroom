@@ -17,8 +17,15 @@ jobs:
         with:
           gradle-version: 9.8.2
       - name: Build
-        run: gradle build --stacktrace
         working-directory: backroom
+        run: |
+          set -o pipefail
+          gradle build --stacktrace 2>&1 | tee ../log.txt
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: log-error
+          path: log.txt
       - uses: actions/upload-artifact@v4
         with:
           name: backroom-mod
