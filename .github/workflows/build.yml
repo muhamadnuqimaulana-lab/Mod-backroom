@@ -28,5 +28,5 @@ jobs:
           path: log.txt
       - uses: actions/upload-artifact@v4
         with:
-          name: backroom-mod
+          name: backroom-mod-compile
           path: backroom/build/libs/*.jar
